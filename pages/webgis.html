@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS Air Quality Project - WebGIS</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef3f9;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .site-header {
+            background: radial-gradient(circle at 82% 18%, #2f5e97 0, #183e66 35%, #0b2742 72%);
+            color: #fff;
+            padding: 24px 0 110px;
+        }
+
+        .topbar {
+            width: min(1200px, calc(100% - 48px));
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 999px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .hero {
+            width: min(1200px, calc(100% - 48px));
+            margin: 110px auto 0;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #c8d8ee;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            max-width: 820px;
+            margin: 0;
+            color: #fff;
+            font-size: clamp(46px, 8vw, 86px);
+            line-height: 0.98;
+            letter-spacing: -3px;
+        }
+
+        .hero p {
+            max-width: 820px;
+            margin: 28px 0 0;
+            color: #dce8f8;
+            font-size: 20px;
+        }
+
+        main {
+            width: min(1200px, calc(100% - 48px));
+            margin: -64px auto 40px;
+        }
+
+        .content-card {
+            background: #fff;
+            border: 1px solid #d1dbea;
+            border-radius: 22px;
+            padding: 34px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+            margin-bottom: 26px;
+        }
+
+        .section-label {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            color: #0f2f55;
+            font-size: 36px;
+            line-height: 1.1;
+            margin: 0 0 16px;
+            letter-spacing: -1px;
+        }
+
+        .intro-text {
+            max-width: 1050px;
+            margin: 0;
+            color: #334155;
+            font-size: 17px;
+        }
+
+        .map-toolbar {
+            margin-bottom: 18px;
+        }
+
+        .map-button {
+            border: 0;
+            background: #173b69;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .map-button:hover {
+            background: #255d9d;
+        }
+
+        .map-layout {
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 820px;
+            border: 1px solid #d1dbea;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #e5edf6;
+        }
+
+        .map-top-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .panel-button {
+            border: 0;
+            background: #173b69;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .panel-button:hover {
+            background: #255d9d;
+        }
+
+        .floating-panel {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            z-index: 1000;
+            width: 340px;
+            max-height: 760px;
+            overflow-y: auto;
+            background: rgba(248, 250, 252, 0.96);
+            border: 1px solid #d1dbea;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+            backdrop-filter: blur(6px);
+            display: none;
+        }
+
+        .floating-panel.open {
+            display: block;
+        }
+
+        .floating-panel.left {
+            right: auto;
+            left: 18px;
+        }
+
+        .floating-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .floating-panel-header h3 {
+            margin: 0;
+            color: #173b69;
+            font-size: 18px;
+        }
+
+        .close-panel {
+            border: 0;
+            background: #e2e8f0;
+            color: #173b69;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .close-panel:hover {
+            background: #cbd5e1;
+        }
+
+        .map-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sidebar-box {
+            background: #f8fafc;
+            border: 1px solid #d1dbea;
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .sidebar-box h3 {
+            color: #173b69;
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .layer-group-title {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 18px 0 8px;
+        }
+
+        .layer-option {
+            display: block;
+            margin: 8px 0;
+            font-size: 14px;
+            color: #263445;
+        }
+
+        .layer-option input {
+            margin-right: 8px;
+        }
+
+        .opacity-slider {
+            width: 100%;
+        }
+
+        .legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .legend-entry {
+            background: #ffffff;
+            border: 1px solid #dbe4f0;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #173b69;
+            margin: 0 0 10px;
+        }
+
+        .legend-entry img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            min-height: 40px;
+            background: #ffffff;
+            border-radius: 8px;
+        }
+
+        .sidebar-box h3 {
+            margin-bottom: 16px;
+        }
+
+        .caption {
+            margin: 10px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .ol-popup {
+            position: absolute;
+            background: #fff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            bottom: 12px;
+            left: -50px;
+            min-width: 230px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
+            font-size: 13px;
+        }
+
+        .site-footer {
+            text-align: center;
+            padding: 28px;
+            background: #0b2742;
+            color: #dce8f8;
+        }
+
+        @media (max-width: 980px) {
+            .topbar {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .hero {
+                margin-top: 70px;
+            }
+
+            #map {
+                height: 680px;
+            }
+
+            .floating-panel,
+            .floating-panel.left {
+                top: 14px;
+                left: 14px;
+                right: 14px;
+                width: auto;
+                max-height: 620px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .site-header {
+                padding-bottom: 88px;
+            }
+
+            main {
+                width: min(100% - 24px, 1200px);
+            }
+
+            .content-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="brand">GIS Air Quality Project</div>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="../index.html">Home</a>
+            <a href="results.html">Results</a>
+            <a href="webgis.html" class="active">WebGIS</a>
+        </nav>
+    </div>
+
+    <section class="hero">
+        <p class="eyebrow">Interactive map</p>
+        <h1>Interactive WebGIS</h1>
+        <p>
+            Air quality, concentration, AMAC, population, land cover and bivariate exposure layers over Slovenia.
+        </p>
+    </section>
+</header>
+
+<main>
+    <section class="content-card">
+        <p class="section-label">Map viewer</p>
+        <h2>Spatial outputs and thematic layers</h2>
+        <p class="intro-text">
+            This WebGIS displays the spatial outputs produced during the GIS laboratory. The interface includes
+            base map selection, thematic layer control, reference layers, opacity adjustment, dynamic legends
+            and zoom-to-study-area functionality.
+        </p>
+    </section>
+
+    <section class="content-card">
+        <div class="map-top-controls">
+            <button class="map-button" id="zoomToExtent">Zoom to Study Area</button>
+            <button class="panel-button" id="openLayersPanel">Layer Control</button>
+            <button class="panel-button" id="openLegendPanel">Active Legends</button>
+        </div>
+
+        <div class="map-layout">
+            <div id="map"></div>
+
+            <div id="layersPanel" class="floating-panel open">
+                <div class="floating-panel-header">
+                    <h3>Layer Control</h3>
+                    <button class="close-panel" data-panel="layersPanel">×</button>
+                </div>
+
+                <aside class="map-sidebar">
+                <div class="sidebar-box">
+                    <h3>Base maps</h3>
+                    <label class="layer-option"><input type="radio" name="basemap" value="osm" checked>OpenStreetMap</label>
+                    <label class="layer-option"><input type="radio" name="basemap" value="esri">ESRI World Imagery</label>
+                </div>
+
+                <div class="sidebar-box">
+                    <h3>Thematic layers</h3>
+
+                    <p class="layer-group-title">Bivariate maps</p>
+                    <label class="layer-option"><input type="radio" name="bivariate" value="no2" checked>NO₂ Bivariate Map</label>
+                    <label class="layer-option"><input type="radio" name="bivariate" value="pm25">PM₂.₅ Bivariate Map</label>
+                    <label class="layer-option"><input type="radio" name="bivariate" value="pm10">PM₁₀ Bivariate Map</label>
+
+                    <p class="layer-group-title">AMAC maps</p>
+                    <label class="layer-option"><input type="checkbox" id="amacNo2Layer">NO₂ AMAC</label>
+                    <label class="layer-option"><input type="checkbox" id="amacPm25Layer">PM₂.₅ AMAC</label>
+                    <label class="layer-option"><input type="checkbox" id="amacPm10Layer">PM₁₀ AMAC</label>
+
+                    <p class="layer-group-title">Concentration maps</p>
+                    <label class="layer-option"><input type="checkbox" id="concNo2Layer">NO₂ Concentration</label>
+                    <label class="layer-option"><input type="checkbox" id="concPm25Layer">PM₂.₅ Concentration</label>
+                    <label class="layer-option"><input type="checkbox" id="concPm10Layer">PM₁₀ Concentration</label>
+
+                    <p class="layer-group-title">Reference data</p>
+                    <label class="layer-option"><input type="checkbox" id="populationLayer">Population</label>
+                    <label class="layer-option"><input type="checkbox" id="landcoverLayer">Land Cover Classes</label>
+                    <label class="layer-option"><input type="checkbox" id="bordersLayer" checked>Slovenia Borders</label>
+                </div>
+
+                <div class="sidebar-box">
+                    <h3>Layer opacity</h3>
+                    <input type="range" id="opacitySlider" class="opacity-slider" min="0" max="1" step="0.1" value="0.75">
+                    <p class="caption">The slider controls the opacity of thematic raster layers.</p>
+                </div>
+
+                </aside>
+            </div>
+
+            <div id="legendPanel" class="floating-panel left">
+                <div class="floating-panel-header">
+                    <h3>Active Layer Legends</h3>
+                    <button class="close-panel" data-panel="legendPanel">×</button>
+                </div>
+
+                <div class="sidebar-box">
+                    <div id="legendList" class="legend-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>Geographic Information Systems 2025/2026 | Politecnico di Milano</p>
+</footer>
+
+<div id="popup" class="ol-popup">
+    <div id="popup-content"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
+
+<script>
+    const GEOSERVER_WMS_URL = 'https://www.gis-geoserver.polimi.it/geoserver/gisgeoserver_11/wms';
+
+    const sloveniaExtent = ol.proj.transformExtent(
+        [13.3755989074707, 45.42142486572265, 16.61038589477539, 46.8769302368164],
+        'EPSG:4326',
+        'EPSG:3857'
+    );
+
+    function createWmsLayer(layerName, visible = false, opacity = 0.75) {
+        return new ol.layer.Tile({
+            visible: visible,
+            opacity: opacity,
+            source: new ol.source.TileWMS({
+                url: GEOSERVER_WMS_URL,
+                params: {
+                    'LAYERS': layerName,
+                    'VERSION': '1.1.1',
+                    'FORMAT': 'image/png',
+                    'TRANSPARENT': true
+                },
+                serverType: 'geoserver'
+            })
+        });
+    }
+
+    const osm = new ol.layer.Tile({
+        visible: true,
+        source: new ol.source.OSM()
+    });
+
+    const esri = new ol.layer.Tile({
+        visible: false,
+        source: new ol.source.XYZ({
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            attributions: 'Tiles © Esri'
+        })
+    });
+
+    const no2 = createWmsLayer('gisgeoserver_11:Slovenia_no2_2023_bivariate', true, 0.75);
+    const pm25 = createWmsLayer('gisgeoserver_11:SLOVENIA_pm2p5_2023_bivariate', false, 0.75);
+    const pm10 = createWmsLayer('gisgeoserver_11:SLOVENIA_pm10_2023_bivariate', false, 0.75);
+
+    const amacNo2 = createWmsLayer('gisgeoserver_11:Slovenia NO2 AMAC map');
+    const amacPm25 = createWmsLayer('gisgeoserver_11:Slovenia PM2.5 AMAC map');
+    const amacPm10 = createWmsLayer('gisgeoserver_11:Slovenia PM10 AMAC map');
+
+    const concNo2 = createWmsLayer('gisgeoserver_11:Slovenia no2 Concentration map 2023');
+    const concPm25 = createWmsLayer('gisgeoserver_11:Slovenia pm2.5 Concentration map 2023');
+    const concPm10 = createWmsLayer('gisgeoserver_11:Slovenia pm10 Concentration map 2023');
+
+    const population = createWmsLayer('gisgeoserver_11:Slovenia_population');
+    const landcover = createWmsLayer('gisgeoserver_11:Slovenia_landcover_class_2023');
+    const borders = createWmsLayer('gisgeoserver_11:slovenia_borders', true, 1);
+
+    const layerRegistry = [
+        { id: 'no2', title: 'NO₂ Bivariate Map', layer: no2, legend: 'bivariate' },
+        { id: 'pm25', title: 'PM₂.₅ Bivariate Map', layer: pm25, legend: 'bivariate' },
+        { id: 'pm10', title: 'PM₁₀ Bivariate Map', layer: pm10, legend: 'bivariate' },
+        { id: 'amacNo2Layer', title: 'NO₂ AMAC', layer: amacNo2, legendLayer: 'gisgeoserver_11:Slovenia NO2 AMAC map' },
+        { id: 'amacPm25Layer', title: 'PM₂.₅ AMAC', layer: amacPm25, legendLayer: 'gisgeoserver_11:Slovenia PM2.5 AMAC map' },
+        { id: 'amacPm10Layer', title: 'PM₁₀ AMAC', layer: amacPm10, legendLayer: 'gisgeoserver_11:Slovenia PM10 AMAC map' },
+        { id: 'concNo2Layer', title: 'NO₂ Concentration', layer: concNo2, legendLayer: 'gisgeoserver_11:Slovenia no2 Concentration map 2023' },
+        { id: 'concPm25Layer', title: 'PM₂.₅ Concentration', layer: concPm25, legendLayer: 'gisgeoserver_11:Slovenia pm2.5 Concentration map 2023' },
+        { id: 'concPm10Layer', title: 'PM₁₀ Concentration', layer: concPm10, legendLayer: 'gisgeoserver_11:Slovenia pm10 Concentration map 2023' },
+        { id: 'populationLayer', title: 'Population', layer: population, legendLayer: 'gisgeoserver_11:Slovenia_population' },
+        { id: 'landcoverLayer', title: 'Land Cover Classes', layer: landcover, legendLayer: 'gisgeoserver_11:Slovenia_landcover_class_2023' },
+        { id: 'bordersLayer', title: 'Slovenia Borders', layer: borders, legendLayer: 'gisgeoserver_11:slovenia_borders' }
+    ];
+
+    const popupContainer = document.getElementById('popup');
+    const popupContent = document.getElementById('popup-content');
+
+    const overlay = new ol.Overlay({
+        element: popupContainer,
+        positioning: 'bottom-center',
+        stopEvent: false,
+        offset: [0, -10]
+    });
+
+    const map = new ol.Map({
+        target: 'map',
+        layers: [
+            osm,
+            esri,
+            no2,
+            pm25,
+            pm10,
+            amacNo2,
+            amacPm25,
+            amacPm10,
+            concNo2,
+            concPm25,
+            concPm10,
+            population,
+            landcover,
+            borders
+        ],
+        overlays: [overlay],
+        view: new ol.View({
+            center: ol.proj.fromLonLat([14.8, 46.1]),
+            zoom: 8
+        })
+    });
+
+    map.getView().fit(sloveniaExtent, {
+        padding: [40, 40, 40, 40],
+        duration: 800
+    });
+
+    function getLegendUrl(layerName) {
+        return GEOSERVER_WMS_URL +
+            '?REQUEST=GetLegendGraphic' +
+            '&VERSION=1.0.0' +
+            '&FORMAT=image/png' +
+            '&LEGEND_OPTIONS=fontSize:14;dpi:180' +
+            '&LAYER=' + encodeURIComponent(layerName);
+    }
+
+    function updateLegends() {
+        const legendList = document.getElementById('legendList');
+        legendList.innerHTML = '';
+
+        const visibleLayers = layerRegistry.filter(item => item.layer.getVisible());
+
+        visibleLayers.forEach(item => {
+            const entry = document.createElement('div');
+            entry.className = 'legend-entry';
+
+            const title = document.createElement('p');
+            title.className = 'legend-title';
+            title.textContent = item.title;
+            entry.appendChild(title);
+
+            const img = document.createElement('img');
+            img.alt = item.title + ' legend';
+
+            if (item.legend === 'bivariate') {
+                img.src = '../images/legend_bivariate_5x5.png';
+            } else {
+                img.src = getLegendUrl(item.legendLayer);
+            }
+
+            entry.appendChild(img);
+            legendList.appendChild(entry);
+        });
+
+        if (visibleLayers.length === 0) {
+            legendList.innerHTML = '<p class="caption">No thematic layer is currently visible.</p>';
+        }
+    }
+
+    document.querySelectorAll('input[name="basemap"]').forEach(input => {
+        input.addEventListener('change', function () {
+            osm.setVisible(this.value === 'osm');
+            esri.setVisible(this.value === 'esri');
+        });
+    });
+
+    document.querySelectorAll('input[name="bivariate"]').forEach(input => {
+        input.addEventListener('change', function () {
+            no2.setVisible(this.value === 'no2');
+            pm25.setVisible(this.value === 'pm25');
+            pm10.setVisible(this.value === 'pm10');
+            updateLegends();
+        });
+    });
+
+    const checkboxBindings = [
+        ['amacNo2Layer', amacNo2],
+        ['amacPm25Layer', amacPm25],
+        ['amacPm10Layer', amacPm10],
+        ['concNo2Layer', concNo2],
+        ['concPm25Layer', concPm25],
+        ['concPm10Layer', concPm10],
+        ['populationLayer', population],
+        ['landcoverLayer', landcover],
+        ['bordersLayer', borders]
+    ];
+
+    checkboxBindings.forEach(([id, layer]) => {
+        document.getElementById(id).addEventListener('change', function () {
+            layer.setVisible(this.checked);
+            updateLegends();
+        });
+    });
+
+    document.getElementById('opacitySlider').addEventListener('input', function () {
+        const opacity = Number(this.value);
+        [no2, pm25, pm10, amacNo2, amacPm25, amacPm10, concNo2, concPm25, concPm10, population, landcover].forEach(layer => {
+            layer.setOpacity(opacity);
+        });
+    });
+
+    document.getElementById('zoomToExtent').addEventListener('click', function () {
+        map.getView().fit(sloveniaExtent, {
+            padding: [40, 40, 40, 40],
+            duration: 800
+        });
+    });
+
+    map.on('singleclick', function (event) {
+        const activeNames = layerRegistry
+            .filter(item => item.layer.getVisible())
+            .map(item => item.title)
+            .join('<br>');
+
+        popupContent.innerHTML = `
+            <strong>Visible layers</strong><br>
+            ${activeNames || 'No thematic layer visible'}<br>
+            Workspace: gisgeoserver_11<br>
+            Area: Slovenia
+        `;
+
+        overlay.setPosition(event.coordinate);
+    });
+
+
+    document.getElementById('openLayersPanel').addEventListener('click', function () {
+        document.getElementById('layersPanel').classList.toggle('open');
+    });
+
+    document.getElementById('openLegendPanel').addEventListener('click', function () {
+        document.getElementById('legendPanel').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.close-panel').forEach(button => {
+        button.addEventListener('click', function () {
+            document.getElementById(this.dataset.panel).classList.remove('open');
+        });
+    });
+
+    updateLegends();
+</script>
+
+</body>
+</html>

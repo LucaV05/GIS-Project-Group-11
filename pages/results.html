@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Project - Results</title>
+    <link rel="stylesheet" href="../css/custom-styles.css">
+</head>
+<body>
+    <header class="site-header compact-header">
+        <nav class="top-nav" aria-label="Navigazione principale">
+            <a class="brand" href="../index.html">GIS Air Quality Project</a>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="results.html" class="active">Results</a></li>
+                <li><a href="webgis.html">WebGIS</a></li>
+            </ul>
+        </nav>
+
+        <section class="page-hero">
+            <p class="eyebrow">Laboratory outputs</p>
+            <h1>Processing and Results Outputs</h1>
+            <p>
+                This page summarises the processing workflow and shows the main graphical outputs produced: pollutant concentration changes and land cover class transitions.
+            </p>
+        </section>
+    </header>
+
+    <main class="page-shell">
+        <section class="content-card">
+            <h2>Processing workflow</h2>
+            <p>The following summary persents the processing steps used for producing the tables and layers for thie project</p>
+            <h3>Air quality</h3>
+            <p>The work began by importing the CAMS dataset into QGIS in NetCDF format for December 2021 and December 2023 for PM2.5, PM10 and NO2. Once loaded as mesh layers, clipped with Slovenia borders and reprojected in WGS84 CRS, the data could be explored over time, showing how pollutant levels changed hour by hour in the selected area. The next step was to average the hourly data to create a single layer for each year and pollutant.</p>
+            <p>Now the layers can be compared to assest the changes for each pollutant between 2021 and 2023. Using the european limit values, shown in the table below, the AMAC layers were produced.</p>
+
+            <div class="image">
+                <img src="../images/concentration_class.png" alt="concentration limits" class="result-table-image">
+            </div>
+
+            <h2></h2>
+            <h3>Land cover</h2>
+            <p>Work began by downloading the ESRI 10m Annual Land Cover data for 2021 and 2023. The initial data was reprojected in the desired CRS and clipped for the extend of Slovenia. The two layers were then compared to detect the coverage changes beetween the two years.</p>
+            <p>For this project the main focus are the coverage classes for trees, built areas and crops. For these classes the stability rate, sources of gain and destination of losses were computed.</p>
+            <p>The final step is to check the correlation between cover classes and pollutant concentration evolution. In this case NO2 was correlated with built areas, trees with PM10 and crops with PM2.5. A binary change map was applied for each couple and then a zonal statistic analysis was peformed.</p>
+
+            <h2></h2>
+            <h3>Population exposure</h3>
+            <p>Slovenia population in 2023 was obtained from WorldPop.org. After the remouval of NoData values the population count was divided in five classes on a quantile basis, this way every class has an equal amount of features.</p>
+            <p>To calculate the exposure of the population to each pollutant a bivariate map was created, dividing the country in level 2 administrative areas. Finally, the population was divided in three classes: high, medium and low exposure to each pollutant. </p>
+        </section>
+        <section class="content-card">
+            <p class="section-kicker">Air pollutants</p>
+            <h2>NO₂, PM₂.₅ and PM₁₀ concentration changes</h2>
+            <p>
+                The following charts report the statistical variation of the three analysed pollutants. For each pollutant, the mean, minimum and maximum values are compared across the selected land cover transition categories: stable areas, gain areas and loss areas.
+            </p>
+
+            <div class="image-gallery" aria-label="Air pollutant graphs">
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">NO₂</span>
+                        <h3>Nitrogen dioxide</h3>
+                    </div>
+                    <img src="../images/Graph_no2.png" alt="NO2 concentration change chart" class="result-graph">
+                    <p class="caption">Variation of NO₂ concentration for stable, gain and loss areas.</p>
+                </article>
+
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">PM₂.₅</span>
+                        <h3>Fine particulate matter</h3>
+                    </div>
+                    <img src="../images/Graph_pm2p5.png" alt="PM2.5 concentration change chart" class="result-graph">
+                    <p class="caption">Variation of PM₂.₅ concentration for stable, gain and loss areas.</p>
+                </article>
+
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">PM₁₀</span>
+                        <h3>Particulate matter</h3>
+                    </div>
+                    <img src="../images/Graph_pm10.png" alt="PM10 concentration change chart" class="result-graph">
+                    <p class="caption">Variation of PM₁₀ concentration for stable, gain and loss areas.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content-card">
+            <p class="section-kicker">Land cover transitions</p>
+            <h2>Built Area, Crops and Trees</h2>
+            <p>
+                This section focuses on three relevant land cover classes. Each card shows the transition behaviour of the selected class and the corresponding table used to summarise the indicator, percentage value and category.
+            </p>
+
+            <div class="land-cover-grid" aria-label="Land cover graphs and tables">
+                <article class="land-cover-card">
+                    <div class="card-heading">
+                        <span class="tag">Class 01</span>
+                        <h3>Built Area</h3>
+                    </div>
+                    <p>
+                        The Built Area analysis highlights which land cover classes mainly contributed to urban surface gain and loss during the observed period.
+                    </p>
+                    <img src="../images/Col_buil_area.png" alt="Built Area land cover transition graph" class="result-graph">
+                    <img src="../images/Table_builtarea.png" alt="Built Area summary table" class="result-table-image">
+                </article>
+
+                <article class="land-cover-card">
+                    <div class="card-heading">
+                        <span class="tag">Class 02</span>
+                        <h3>Crops</h3>
+                    </div>
+                    <p>
+                        The Crops analysis describes the main exchanges between agricultural areas and other land cover classes.
+                    </p>
+                    <img src="../images/Col_crops.png" alt="Crops land cover transition graph" class="result-graph">
+                    <img src="../images/Table_crops.png" alt="Crops summary table" class="result-table-image">
+                </article>
+
+                <article class="land-cover-card">
+                    <div class="card-heading">
+                        <span class="tag">Class 03</span>
+                        <h3>Trees</h3>
+                    </div>
+                    <p>
+                        The Trees analysis summarises the gain and loss dynamics of forested areas compared with other land cover categories.
+                    </p>
+                    <img src="../images/Col_trees.png" alt="Trees land cover transition graph" class="result-graph">
+                    <img src="../images/Table_trees.png" alt="Trees summary table" class="result-table-image">
+                </article>
+            </div>
+        </section>
+
+        <section class="content-card">
+            <p class="section-kicker">Population exposure</p>
+            <h2>Population exposure by pollutant class</h2>
+            <p>
+                The following pie charts summarise the population exposure distribution for PM₂.₅, NO₂ and PM₁₀.
+            </p>
+
+            <div class="image-gallery" aria-label="Population exposure charts">
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">PM₂.₅</span>
+                        <h3>Population exposure</h3>
+                    </div>
+                    <img src="../images/Chart 2p5.png" alt="Population exposure pie chart for PM2.5" class="result-graph">
+                    <p class="caption">Population exposure distribution for PM₂.₅.</p>
+                </article>
+
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">NO₂</span>
+                        <h3>Population exposure</h3>
+                    </div>
+                    <img src="../images/Chart no2.png" alt="Population exposure pie chart for NO2" class="result-graph">
+                    <p class="caption">Population exposure distribution for NO₂.</p>
+                </article>
+
+                <article class="gallery-item feature-image-card">
+                    <div class="card-heading">
+                        <span class="tag">PM₁₀</span>
+                        <h3>Population exposure</h3>
+                    </div>
+                    <img src="../images/Chart pm10.png" alt="Population exposure pie chart for PM10" class="result-graph">
+                    <p class="caption">Population exposure distribution for PM₁₀.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content-card callout-card">
+            <p class="section-kicker">Next step</p>
+            <h2>Interactive WebGIS</h2>
+            <p>
+                The WebGIS page will be refined in the next phase to visualise the spatial layers generated during processing.
+            </p>
+            <a class="text-link" href="webgis.html">Open WebGIS →</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>Corso di Geographic Information Systems (GIS) - Politecnico di Milano</p>
+    </footer>
+</body>
+</html>
